@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sahakari Cooperative – Offline Web App</title>
+  <style>
+    :root{
+      --bg:#0b1220;--card:#121a2b;--muted:#1c2740;--ink:#e8edf6;--ink-dim:#a9b4c7;--pri:#4f8cff;--acc:#22c55e;--warn:#f59e0b;--danger:#ef4444;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";background:var(--bg);color:var(--ink)}
+    header{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:16px 20px;background:linear-gradient(180deg, rgba(79,140,255,.15), transparent)}
+    .brand{display:flex;gap:10px;align-items:center}
+    .logo{width:36px;height:36px;border-radius:12px;background:conic-gradient(from 180deg, var(--pri), var(--acc));box-shadow:0 6px 20px rgba(79,140,255,.35)}
+    h1{font-size:20px;margin:0}
+    .tabs{display:flex;flex-wrap:wrap;gap:8px}
+    .tab-btn{border:1px solid var(--muted);background:transparent;color:var(--ink);padding:8px 12px;border-radius:12px;cursor:pointer}
+    .tab-btn.active{background:var(--pri);border-color:transparent;box-shadow:0 6px 20px rgba(79,140,255,.35)}
+    main{padding:16px;max-width:1200px;margin:0 auto}
+    .grid{display:grid;gap:16px}
+    @media(min-width:900px){.grid{grid-template-columns:1fr 1fr}}
+    .card{background:var(--card);border:1px solid var(--muted);border-radius:16px;padding:14px}
+    .card h2{font-size:16px;margin:0 0 10px 0}
+    label{display:block;font-size:12px;color:var(--ink-dim);margin-bottom:6px}
+    input,select,textarea{width:100%;padding:10px;border-radius:12px;border:1px solid var(--muted);background:#0f1729;color:var(--ink)}
+    input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 4px rgba(79,140,255,.15)}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--muted);background:#0f1729;color:var(--ink);padding:10px 14px;border-radius:12px;cursor:pointer}
+    .btn.primary{background:var(--pri);border-color:transparent}
+    .btn.success{background:var(--acc);border-color:transparent}
+    .btn.warn{background:var(--warn);border-color:transparent}
+    .btn.danger{background:var(--danger);border-color:transparent}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:10px;border-bottom:1px solid var(--muted);font-size:13px}
+    th{text-align:left;color:var(--ink-dim)}
+    .right{text-align:right}
+    .muted{color:var(--ink-dim)}
+    .pill{display:inline-block;padding:4px 8px;border-radius:99px;font-size:11px;background:#0f1729;border:1px solid var(--muted)}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    @media(max-width:800px){.stats{grid-template-columns:repeat(2,1fr)}}
+    .stat{background:var(--card);border:1px solid var(--muted);border-radius:14px;padding:12px}
+    .stat .label{font-size:12px;color:var(--ink-dim)}
+    .stat .value{font-size:20px;margin-top:6px}
+    .footer{padding:24px;text-align:center;color:var(--ink-dim);font-size:12px}
+    .hr{height:1px;background:var(--muted);margin:12px 0}
+    .flex{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .nowrap{white-space:nowrap}
+    .hidden{display:none}
+    .danger-zone{border:1px dashed var(--danger);padding:12px;border-radius:12px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo"></div>
+      <div>
+        <h1>Sahakari Cooperative</h1>
+        <div class="muted">Offline – HTML + JavaScript (LocalStorage)</div>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs"></nav>
+  </header>
+
+  <main>
+    <section id="dashboard" class="tab">
+      <div class="stats" id="stats"></div>
+      <div class="hr"></div>
+      <div class="grid">
+        <div class="card">
+          <h2>Quick Entry – Deposit / Withdraw</h2>
+          <div class="row">
+            <div>
+              <label>Member</label>
+              <select id="qd-member"></select>
+            </div>
+            <div>
+              <label>Type</label>
+              <select id="qd-type">
+                <option value="deposit">Deposit</option>
+                <option value="withdraw">Withdraw</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Amount (Rs)</label>
+              <input type="number" id="qd-amt" min="0" step="0.01" />
+            </div>
+            <div>
+              <label>Date</label>
+              <input type="date" id="qd-date" />
+            </div>
+          </div>
+          <label>Note</label>
+          <input id="qd-note" placeholder="monthly saving / withdrawal note" />
+          <div class="hr"></div>
+          <button class="btn primary" id="qd-save">Save Transaction</button>
+        </div>
+        <div class="card">
+          <h2>Quick Entry – Loan Payment</h2>
+          <div class="row">
+            <div>
+              <label>Loan</label>
+              <select id="ql-loan"></select>
+            </div>
+            <div>
+              <label>Amount (Rs)</label>
+              <input type="number" id="ql-amt" min="0" step="0.01" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Date</label>
+              <input type="date" id="ql-date" />
+            </div>
+            <div>
+              <label>Note</label>
+              <input id="ql-note" placeholder="installment / interest" />
+            </div>
+          </div>
+          <div class="hr"></div>
+          <button class="btn success" id="ql-save">Record Payment</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="members" class="tab hidden">
+      <div class="grid">
+        <div class="card">
+          <h2>Add Member</h2>
+          <div class="row">
+            <div>
+              <label>Member ID</label>
+              <input id="m-id" placeholder="AUTO or custom" />
+            </div>
+            <div>
+              <label>Name</label>
+              <input id="m-name" placeholder="Full name" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Address</label>
+              <input id="m-addr" placeholder="e.g., Bhurlabote" />
+            </div>
+            <div>
+              <label>Phone</label>
+              <input id="m-phone" placeholder="98xxxxxxxx" />
+            </div>
+          </div>
+          <div class="hr"></div>
+          <button class="btn primary" id="m-save">Save Member</button>
+        </div>
+        <div class="card">
+          <h2>Members</h2>
+          <div class="flex">
+            <input id="m-q" placeholder="Search by name/id" />
+            <button class="btn" id="m-export">Export Members CSV</button>
+          </div>
+          <div class="hr"></div>
+          <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Balance</th><th class="right">Actions</th></tr></thead>
+            <tbody id="m-list"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="savings" class="tab hidden">
+      <div class="grid">
+        <div class="card">
+          <h2>Record Deposit / Withdraw</h2>
+          <div class="row">
+            <div>
+              <label>Member</label>
+              <select id="s-member"></select>
+            </div>
+            <div>
+              <label>Type</label>
+              <select id="s-type"><option value="deposit">Deposit</option><option value="withdraw">Withdraw</option></select>
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Amount (Rs)</label>
+              <input type="number" id="s-amt" min="0" step="0.01" />
+            </div>
+            <div>
+              <label>Date</label>
+              <input type="date" id="s-date" />
+            </div>
+          </div>
+          <label>Note</label>
+          <input id="s-note" placeholder="e.g. saving month Shrawan" />
+          <div class="hr"></div>
+          <button class="btn primary" id="s-save">Save</button>
+        </div>
+        <div class="card">
+          <h2>Savings Ledger</h2>
+          <div class="flex">
+            <select id="s-filter-member"></select>
+            <input id="s-q" placeholder="Search note" />
+            <button class="btn" id="s-export">Export CSV</button>
+          </div>
+          <div class="hr"></div>
+          <table>
+            <thead><tr><th>Date</th><th>Member</th><th>Type</th><th>Amount</th><th>Note</th><th class="right">Delete</th></tr></thead>
+            <tbody id="s-list"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="loans" class="tab hidden">
+      <div class="grid">
+        <div class="card">
+          <h2>Issue Loan</h2>
+          <div class="row">
+            <div>
+              <label>Member</label>
+              <select id="l-member"></select>
+            </div>
+            <div>
+              <label>Principal (Rs)</label>
+              <input type="number" id="l-principal" min="0" step="0.01" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Interest % (annual)</label>
+              <input type="number" id="l-rate" min="0" step="0.01" value="12" />
+            </div>
+            <div>
+              <label>Start Date</label>
+              <input type="date" id="l-date" />
+            </div>
+          </div>
+          <label>Note</label>
+          <input id="l-note" placeholder="e.g., emergency loan" />
+          <div class="hr"></div>
+          <button class="btn primary" id="l-save">Create Loan</button>
+        </div>
+        <div class="card">
+          <h2>Loans</h2>
+          <div class="flex">
+            <select id="l-filter-member"></select>
+            <select id="l-filter-status"><option value="all">All</option><option value="open">Open</option><option value="closed">Closed</option></select>
+            <button class="btn" id="l-export">Export Loans CSV</button>
+          </div>
+          <div class="hr"></div>
+          <table>
+            <thead><tr><th>#</th><th>Member</th><th>Principal</th><th>Rate%</th><th>Issued</th><th>Outstanding</th><th>Status</th><th class="right">Actions</th></tr></thead>
+            <tbody id="l-list"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="reports" class="tab hidden">
+      <div class="grid">
+        <div class="card">
+          <h2>Member Statement</h2>
+          <div class="flex">
+            <select id="r-member"></select>
+            <button class="btn" id="r-generate">Generate</button>
+            <button class="btn" id="r-print">Print / PDF</button>
+          </div>
+          <div class="hr"></div>
+          <div id="r-out"></div>
+        </div>
+        <div class="card">
+          <h2>Backup & Restore</h2>
+          <div class="flex">
+            <button class="btn success" id="bk-download">Download Backup (.json)</button>
+            <label class="btn warn nowrap" for="bk-file">Restore from file</label>
+            <input id="bk-file" type="file" accept="application/json" class="hidden" />
+            <button class="btn danger" id="bk-clear">Clear All Data</button>
+          </div>
+          <div class="hr"></div>
+          <p class="muted">Data is stored locally in your browser using LocalStorage. Always keep backups.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="footer">© <span id="yr"></span> Sahakari – Offline App. Made for cooperatives in Nepal. </div>
+
+  <script>
+  // ===== Utilities =====
+  const $ = (q)=>document.querySelector(q);
+  const $$ = (q)=>Array.from(document.querySelectorAll(q));
+  const fmtMoney = n => (Number(n)||0).toLocaleString('en-IN',{minimumFractionDigits:2, maximumFractionDigits:2});
+  const todayISO = ()=> new Date().toISOString().slice(0,10);
+  const uid = (p='id')=> p + '_' + Math.random().toString(36).slice(2,10);
+  const download = (filename, text)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=filename;a.click();};
+
+  // ===== Data Layer (LocalStorage) =====
+  const KEY = 'sahakari.v1';
+  const db = {
+    data: { members:[], savings:[], loans:[], loanPayments:[] },
+    load(){ try{ const j=localStorage.getItem(KEY); if(j) this.data=JSON.parse(j);}catch(e){console.error(e)} },
+    save(){ localStorage.setItem(KEY, JSON.stringify(this.data)); renderAll(); },
+    reset(){ this.data={members:[],savings:[],loans:[],loanPayments:[]}; this.save(); }
+  };
+  db.load();
+
+  // ===== Tabs =====
+  const tabs = [
+    {id:'dashboard', label:'Dashboard'},
+    {id:'members', label:'Members'},
+    {id:'savings', label:'Savings'},
+    {id:'loans', label:'Loans'},
+    {id:'reports', label:'Reports'}
+  ];
+  function renderTabs(){
+    const nav = $('#tabs'); nav.innerHTML='';
+    tabs.forEach(t=>{
+      const b=document.createElement('button'); b.className='tab-btn'; b.textContent=t.label; b.onclick=()=>activateTab(t.id);
+      b.dataset.for=t.id; nav.appendChild(b);
+    });
+    activateTab('dashboard');
+  }
+  function activateTab(id){
+    $$('.tab').forEach(s=>s.classList.toggle('hidden', s.id!==id));
+    $$('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.for===id));
+  }
+
+  // ===== Members =====
+  function addMember(m){
+    if(!m.name) return alert('Name required');
+    m.id = m.id?.trim() || uid('M');
+    db.data.members.push({id:m.id, name:m.name.trim(), addr:m.addr||'', phone:m.phone||''});
+    db.save();
+  }
+  function deleteMember(id){
+    if(!confirm('Delete member and related records?')) return;
+    db.data.members = db.data.members.filter(x=>x.id!==id);
+    db.data.savings = db.data.savings.filter(x=>x.memberId!==id);
+    db.data.loans = db.data.loans.filter(x=>x.memberId!==id);
+    db.data.loanPayments = db.data.loanPayments.filter(x=>x.memberId!==id);
+    db.save();
+  }
+
+  function memberBalance(memberId){
+    const dep = db.data.savings.filter(x=>x.memberId===memberId && x.type==='deposit').reduce((a,b)=>a+Number(b.amount),0);
+    const wdr = db.data.savings.filter(x=>x.memberId===memberId && x.type==='withdraw').reduce((a,b)=>a+Number(b.amount),0);
+    const loans = db.data.loans.filter(x=>x.memberId===memberId).map(l=>loanOutstanding(l.id)).reduce((a,b)=>a-b,0); // outstanding treated negative
+    return dep - wdr + loans; // loans reduce balance
+  }
+
+  // ===== Savings =====
+  function addSaving(rec){
+    if(!rec.memberId) return alert('Choose member');
+    if(!(rec.amount>0)) return alert('Amount must be > 0');
+    rec.id=uid('S'); rec.date=rec.date||todayISO(); rec.note=rec.note||''; rec.type = rec.type==='withdraw'?'withdraw':'deposit';
+    db.data.savings.push(rec); db.save();
+  }
+  function deleteSaving(id){ if(confirm('Delete transaction?')){ db.data.savings=db.data.savings.filter(x=>x.id!==id); db.save(); } }
+
+  // ===== Loans =====
+  function addLoan(l){
+    if(!l.memberId) return alert('Choose member');
+    if(!(l.principal>0)) return alert('Principal must be > 0');
+    l.id=uid('L'); l.date=l.date||todayISO(); l.rate=Number(l.rate)||0; l.note=l.note||''; l.status='open';
+    db.data.loans.push(l); db.save();
+  }
+  function addLoanPayment(p){
+    if(!p.loanId) return alert('Select loan');
+    if(!(p.amount>0)) return alert('Amount must be > 0');
+    const loan = db.data.loans.find(x=>x.id===p.loanId); if(!loan) return alert('Loan not found');
+    p.id=uid('LP'); p.memberId=loan.memberId; p.date=p.date||todayISO(); p.note=p.note||'';
+    db.data.loanPayments.push(p); db.save();
+    // auto close if fully paid
+    const out = loanOutstanding(loan.id);
+    if(out<=0.01){ loan.status='closed'; db.save(); }
+  }
+
+  function loanOutstanding(loanId){
+    const l = db.data.loans.find(x=>x.id===loanId); if(!l) return 0;
+    const principal = Number(l.principal)||0; const rate=Number(l.rate)||0;
+    const start = new Date(l.date); const now = new Date();
+    const years = Math.max(0, (now - start) / (365.25*24*3600*1000));
+    const interest = principal * rate/100 * years; // simple interest
+    const paid = db.data.loanPayments.filter(p=>p.loanId===loanId).reduce((a,b)=>a+Number(b.amount),0);
+    return Math.max(0, principal + interest - paid);
+  }
+
+  // ===== Options & dropdowns =====
+  function renderMemberOptions(){
+    const opts = db.data.members.map(m=>`<option value="${m.id}">${m.name} (${m.id})</option>`).join('');
+    ['qd-member','s-member','s-filter-member','l-member','l-filter-member','r-member'].forEach(id=>{
+      const el = $('#'+id); if(!el) return; const extra = (id==='s-filter-member'||id==='l-filter-member')?'<option value="">All Members</option>':'';
+      el.innerHTML = extra + opts;
+    });
+  }
+  function renderLoanOptions(){
+    const opts = db.data.loans.filter(l=>l.status==='open').map(l=>{
+      const m = db.data.members.find(x=>x.id===l.memberId)?.name||l.memberId;
+      return `<option value="${l.id}">#${l.id} – ${m} (Out: Rs ${fmtMoney(loanOutstanding(l.id))})</option>`;
+    }).join('');
+    $('#ql-loan').innerHTML = '<option value="">Select Loan</option>'+opts;
+  }
+
+  // ===== Lists & Tables =====
+  function renderMembers(){
+    const q = $('#m-q').value?.toLowerCase()||'';
+    const rows = db.data.members
+      .filter(m=>!q || m.name.toLowerCase().includes(q) || m.id.toLowerCase().includes(q))
+      .map(m=>{
+        const bal = memberBalance(m.id);
+        return `<tr><td>${m.id}</td><td>${m.name}</td><td>${m.phone||''}</td><td>Rs ${fmtMoney(bal)}</td><td class='right'><button class='btn danger' data-delm='${m.id}'>Delete</button></td></tr>`;
+      }).join('');
+    $('#m-list').innerHTML = rows || `<tr><td colspan="5" class="muted">No members yet</td></tr>`;
+  }
+
+  function renderSavings(){
+    const mem = $('#s-filter-member').value;
+    const q = $('#s-q').value?.toLowerCase()||'';
+    const list = db.data.savings
+      .filter(s=>!mem || s.memberId===mem)
+      .filter(s=>!q || (s.note||'').toLowerCase().includes(q))
+      .sort((a,b)=>a.date.localeCompare(b.date))
+      .map(s=>{
+        const m = db.data.members.find(x=>x.id===s.memberId)?.name || s.memberId;
+        return `<tr><td>${s.date}</td><td>${m}</td><td><span class='pill'>${s.type}</span></td><td>Rs ${fmtMoney(s.amount)}</td><td>${s.note||''}</td><td class='right'><button class='btn danger' data-dels='${s.id}'>Delete</button></td></tr>`;
+      }).join('');
+    $('#s-list').innerHTML = list || `<tr><td colspan="6" class="muted">No savings records</td></tr>`;
+  }
+
+  function renderLoans(){
+    const mem = $('#l-filter-member').value; const status=$('#l-filter-status').value;
+    const rows = db.data.loans
+      .filter(l=>!mem || l.memberId===mem)
+      .filter(l=>status==='all' || l.status===status)
+      .map(l=>{
+        const m = db.data.members.find(x=>x.id===l.memberId)?.name || l.memberId;
+        const out = loanOutstanding(l.id);
+        return `<tr><td>#${l.id}</td><td>${m}</td><td>Rs ${fmtMoney(l.principal)}</td><td>${l.rate}%</td><td>${l.date}</td><td>Rs ${fmtMoney(out)}</td><td>${l.status}</td><td class='right'><button class='btn' data-pay='${l.id}'>Pay</button> <button class='btn warn' data-close='${l.id}'>Close</button> <button class='btn danger' data-dell='${l.id}'>Delete</button></td></tr>`;
+      }).join('');
+    $('#l-list').innerHTML = rows || `<tr><td colspan="8" class="muted">No loans</td></tr>`;
+  }
+
+  // ===== Dashboard =====
+  function renderStats(){
+    const totalMembers = db.data.members.length;
+    const totalSavings = db.data.savings.reduce((a,b)=>a + (b.type==='deposit'?Number(b.amount):-Number(b.amount)),0);
+    const totalLoans = db.data.loans.reduce((a,b)=>a + Number(b.principal),0);
+    const outstanding = db.data.loans.reduce((a,b)=>a + loanOutstanding(b.id),0);
+    $('#stats').innerHTML = `
+      <div class='stat'><div class='label'>Members</div><div class='value'>${totalMembers}</div></div>
+      <div class='stat'><div class='label'>Net Savings</div><div class='value'>Rs ${fmtMoney(totalSavings)}</div></div>
+      <div class='stat'><div class='label'>Loans Issued</div><div class='value'>Rs ${fmtMoney(totalLoans)}</div></div>
+      <div class='stat'><div class='label'>Outstanding</div><div class='value'>Rs ${fmtMoney(outstanding)}</div></div>
+    `;
+  }
+
+  // ===== Reports =====
+  function memberStatement(memberId){
+    const m = db.data.members.find(x=>x.id===memberId);
+    if(!m) return '<p class="muted">Member not found</p>';
+    const savings = db.data.savings.filter(x=>x.memberId===memberId).sort((a,b)=>a.date.localeCompare(b.date));
+    const loans = db.data.loans.filter(x=>x.memberId===memberId);
+    const pays = db.data.loanPayments.filter(x=>x.memberId===memberId);
+    const bal = memberBalance(memberId);
+    let html = `<div class='card'><h2>Statement – ${m.name} (${m.id})</h2><div class='muted'>Address: ${m.addr||'-'} | Phone: ${m.phone||'-'}</div><div class='hr'></div>`;
+    html += `<p><b>Balance:</b> Rs ${fmtMoney(bal)}</p>`;
+    html += '<h3>Savings</h3><table><thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Note</th></tr></thead><tbody>' +
+      (savings.map(s=>`<tr><td>${s.date}</td><td>${s.type}</td><td>Rs ${fmtMoney(s.amount)}</td><td>${s.note||''}</td></tr>`).join('')||`<tr><td colspan='4' class='muted'>No savings</td></tr>`) + '</tbody></table>';
+    html += '<div class="hr"></div><h3>Loans</h3>';
+    if(loans.length===0){ html += `<p class='muted'>No loans</p>`; }
+    loans.forEach(l=>{
+      const out = loanOutstanding(l.id);
+      const pl = pays.filter(p=>p.loanId===l.id).sort((a,b)=>a.date.localeCompare(b.date));
+      html += `<div class='card' style='margin:8px 0'><b>Loan #${l.id}</b> – Principal Rs ${fmtMoney(l.principal)}, Rate ${l.rate}% from ${l.date}. <span class='pill'>${l.status}</span><div class='hr'></div>`;
+      html += `<b>Outstanding:</b> Rs ${fmtMoney(out)}<div class='hr'></div>`;
+      html += `<table><thead><tr><th>Date</th><th>Payment</th><th>Note</th></tr></thead><tbody>`+
+        (pl.map(p=>`<tr><td>${p.date}</td><td>Rs ${fmtMoney(p.amount)}</td><td>${p.note||''}</td></tr>`).join('')||`<tr><td colspan='3' class='muted'>No payments</td></tr>`) + '</tbody></table></div>';
+    });
+    html += '</div>';
+    return html;
+  }
+
+  // ===== Export Helpers =====
+  function toCSV(rows){
+    if(!rows.length) return '';
+    const keys = Object.keys(rows[0]);
+    const esc = v => '"'+String(v).replaceAll('"','""')+'"';
+    return [keys.join(','), ...rows.map(r=>keys.map(k=>esc(r[k]??'')).join(','))].join('\n');
+  }
+
+  // ===== Event wiring =====
+  function wire(){
+    // Header tabs
+    renderTabs();
+
+    // Defaults
+    $('#yr').textContent = new Date().getFullYear();
+    $('#qd-date').value = todayISO();
+    $('#ql-date').value = todayISO();
+    $('#s-date').value = todayISO();
+    $('#l-date').value = todayISO();
+
+    // Members
+    $('#m-save').onclick = ()=>{
+      addMember({ id: $('#m-id').value, name: $('#m-name').value, addr: $('#m-addr').value, phone: $('#m-phone').value });
+      $('#m-id').value=''; $('#m-name').value=''; $('#m-addr').value=''; $('#m-phone').value='';
+    };
+    $('#m-q').oninput = renderMembers;
+    $('#m-export').onclick = ()=>{
+      const rows = db.data.members.map(m=>({id:m.id,name:m.name,addr:m.addr,phone:m.phone,balance:memberBalance(m.id)}));
+      download('members.csv', toCSV(rows));
+    };
+
+    // Savings
+    $('#s-save').onclick = ()=>{
+      addSaving({ memberId: $('#s-member').value, type: $('#s-type').value, amount: Number($('#s-amt').value), date: $('#s-date').value, note: $('#s-note').value });
+      $('#s-amt').value=''; $('#s-note').value='';
+    };
+    $('#s-filter-member').onchange = renderSavings;
+    $('#s-q').oninput = renderSavings;
+    $('#s-export').onclick = ()=>{
+      const mem = $('#s-filter-member').value;
+      const rows = db.data.savings.filter(s=>!mem || s.memberId===mem);
+      download('savings.csv', toCSV(rows));
+    };
+
+    // Loans
+    $('#l-save').onclick = ()=>{
+      addLoan({ memberId: $('#l-member').value, principal: Number($('#l-principal').value), rate: Number($('#l-rate').value), date: $('#l-date').value, note: $('#l-note').value, status:'open' });
+      $('#l-principal').value=''; $('#l-note').value='';
+    };
+    $('#l-filter-member').onchange = renderLoans;
+    $('#l-filter-status').onchange = renderLoans;
+    $('#l-export').onclick = ()=>{
+      const rows = db.data.loans.map(l=>({id:l.id,memberId:l.memberId,principal:l.principal,rate:l.rate,date:l.date,status:l.status,outstanding:loanOutstanding(l.id)}));
+      download('loans.csv', toCSV(rows));
+    };
+
+    // Dashboard Quick actions
+    $('#qd-save').onclick = ()=>{
+      addSaving({ memberId: $('#qd-member').value, type: $('#qd-type').value, amount: Number($('#qd-amt').value), date: $('#qd-date').value, note: $('#qd-note').value });
+      $('#qd-amt').value=''; $('#qd-note').value='';
+    };
+    $('#ql-save').onclick = ()=>{
+      addLoanPayment({ loanId: $('#ql-loan').value, amount: Number($('#ql-amt').value), date: $('#ql-date').value, note: $('#ql-note').value });
+      $('#ql-amt').value=''; $('#ql-note').value='';
+    };
+
+    // Reports
+    $('#r-generate').onclick = ()=>{ $('#r-out').innerHTML = memberStatement($('#r-member').value); };
+    $('#r-print').onclick = ()=>{ window.print(); };
+
+    // Backup & Restore
+    $('#bk-download').onclick = ()=> download('sahakari-backup.json', JSON.stringify(db.data, null, 2));
+    $('#bk-file').onchange = async (e)=>{
+      const f = e.target.files?.[0]; if(!f) return; const text = await f.text();
+      try{ const data = JSON.parse(text); db.data = data; db.save(); alert('Restore complete'); }catch(err){ alert('Invalid file'); }
+    };
+    $('#bk-clear').onclick = ()=>{ if(confirm('PERMANENTLY delete all local data?')){ db.reset(); alert('Cleared'); } };
+
+    // Delegated events
+    document.body.addEventListener('click', (e)=>{
+      const t = e.target;
+      // delete member
+      if(t.matches('[data-delm]')){ deleteMember(t.getAttribute('data-delm')); }
+      // delete saving
+      if(t.matches('[data-dels]')){ deleteSaving(t.getAttribute('data-dels')); }
+      // loan actions
+      if(t.matches('[data-dell]')){ if(confirm('Delete loan and payments?')){ const id=t.getAttribute('data-dell'); db.data.loans=db.data.loans.filter(x=>x.id!==id); db.data.loanPayments=db.data.loanPayments.filter(x=>x.loanId!==id); db.save(); } }
+      if(t.matches('[data-pay]')){ const id=t.getAttribute('data-pay'); activateTab('dashboard'); $('#ql-loan').value=id; window.scrollTo({top:0,behavior:'smooth'}); }
+      if(t.matches('[data-close]')){ const id=t.getAttribute('data-close'); const l=db.data.loans.find(x=>x.id===id); if(!l) return; const out=loanOutstanding(id); if(confirm(`Close loan #${id}? Outstanding Rs ${fmtMoney(out)} will be ignored.`)){ l.status='closed'; db.save(); } }
+    });
+  }
+
+  // ===== Render =====
+  function renderAll(){
+    renderMemberOptions();
+    renderLoanOptions();
+    renderMembers();
+    renderSavings();
+    renderLoans();
+    renderStats();
+  }
+
+  // init
+  wire();
+  renderAll();
+  </script>
+</body>
+</html>
